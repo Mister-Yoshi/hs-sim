@@ -15,6 +15,8 @@ Eerste rit: **HST 151, Rutledge Centraal (spoor 8) → Rutledge Airport (spoor 1
 
 Zo blijft er één waarheid: verander je iets in HS Net of in de DMI, dan exporteer je opnieuw en klopt UE5 weer.
 
+> **Nooit nabouwen.** De DMI en HS Net worden in deze repo **nooit** nagebouwd of gekopieerd, ook niet in stukjes (zie `CLAUDE.md`). Ze worden gelezen en gebruikt zoals ze op de site staan; veranderen gebeurt alleen in de site-repo. `tools/test/bron_check.mjs` controleert dat bij elke push.
+
 **Assen.** Het routebestand is in meters: `x` langs de route (0 = stopplaats in het vertrekstation), `y` naar links, `z` omhoog. In UE: `X = x·100`, `Y = −y·100`, `Z = z·100` (centimeters, Y naar rechts). Het script rekent dat zelf om.
 
 ## Beginnen (op je eigen computer)
@@ -38,7 +40,7 @@ In `tools/` (Node 18 of nieuwer):
 ```sh
 # route: standaard live uit de Worker; of met een back-up uit de branch hs-backups van de site
 node hsroute.mjs --van "Rutledge Centraal" --naar "Rutledge Airport" --uit ../data/route-rutledge-centraal-rutledge-airport.json
-node hsroute.mjs --net hsnet.json --engine ../../mister-yoshi.github.io/hs-net.js
+node hsroute.mjs --net hsnet.json --engine ../../mister-yoshi.github.io/hs-net.js --dmi ../../mister-yoshi.github.io/HS_DMI.html
 
 # Nimbus-model (heeft een kopie van de site naast deze repo nodig, en Playwright)
 npm install && npx playwright install chromium

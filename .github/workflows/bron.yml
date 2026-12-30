@@ -1,0 +1,21 @@
+name: Bron-controle (DMI en HS Net nooit nagebouwd)
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  bron:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Geen kopie of nagebouwde code van de DMI of HS Net
+        run: node tools/test/bron_check.mjs
+      - name: UE-script nalopen zonder Unreal
+        run: python3 tools/test/ue_nalopen.py
