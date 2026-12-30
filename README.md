@@ -58,6 +58,28 @@ node nimbus-export.mjs --site ../../mister-yoshi.github.io --uit ../export/nimbu
 
 Regels: dezelfde als in `hs-rit3d.js` op de site. Verander je ze daar, verander ze dan ook in `tools/hsroute.mjs`.
 
+## Rijden in UE (`HSTrein`)
+
+`HSSim/Source/HSSim/HSTrein.*` laat de Nimbus rijden met de **echte DMI**. De klasse rekent zelf niets: ze laadt `HS_DMI.html?hs3d=1` in een webbrowser rechtsonder in beeld, stuurt het startbericht uit het routebestand (`dmi.start`), geeft de hendel door en zet de trein elk beeld op `pos` uit de DMI, langs het spoor `trein-*` uit het routebestand (stijf stel, net als op de site).
+
+1. Bouwen in Visual Studio (*Development Editor*, *Win64*), daarna de editor openen.
+2. Sleep **HSTrein** uit *C++ Classes > HSSim* in het level (waar maakt niet uit).
+3. Bij *Details > HS > Trein*: zet de Nimbus-actor erin (of alle actors van de Nimbus). De neus moet op de startplek staan (TargetPoint *HS Start neus Nimbus*).
+4. Play. De camera staat op de bok (*BokPositie*, in meter vanaf de neus: aanpassen als je ogen in het dak of de vloer zitten).
+
+| Toets | Wat |
+|---|---|
+| Enter | Vertrek (in Rutledge Centraal) |
+| W of pijl omhoog | hendel +10% (gas) |
+| S of pijl omlaag | hendel −10% (remmen) |
+| X | hendel nul |
+| B | volle rem |
+| Spatie | ACK (na een noodrem: eerst stilstaan) |
+| Pijl links/rechts, C | rondkijken, recht vooruit |
+| R | opnieuw (bij stilstand) |
+
+Het venster van de DMI is niet aan te klikken, zodat het toetsenbord bij het spel blijft.
+
 ## DMI-koppeling (volgende stap)
 
 De DMI blijft de baas over snelheid en bewaking, net als in de web-demo:
