@@ -3,6 +3,16 @@
 	"EngineAssociation": "5.9",
 	"Category": "",
 	"Description": "HS Sim: rijden met de Nimbus TGV over het HS-net (Hoggynesische Spoorwegen)",
+	"Modules": [
+		{
+			"Name": "HSSim",
+			"Type": "Runtime",
+			"LoadingPhase": "Default",
+			"AdditionalDependencies": [
+				"Engine"
+			]
+		}
+	],
 	"Plugins": [
 		{
 			"Name": "PythonScriptPlugin",
