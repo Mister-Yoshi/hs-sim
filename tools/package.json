@@ -1,0 +1,11 @@
+{
+  "name": "hs-sim-tools",
+  "private": true,
+  "type": "module",
+  "description": "Hulpscripts: route uit HS Net exporteren en het Nimbus-model als glTF",
+  "scripts": {
+    "route": "node hsroute.mjs --uit ../data/route-rutledge-centraal-rutledge-airport.json",
+    "nimbus": "node nimbus-export.mjs --site ../../mister-yoshi.github.io --uit ../export/nimbus.glb"
+  },
+  "devDependencies": { "playwright": "^1.49.0" }
+}

@@ -1,0 +1,22 @@
+# Unreal Engine: alles wat de engine zelf opnieuw maakt
+HSSim/Binaries/
+HSSim/Intermediate/
+HSSim/Saved/
+HSSim/DerivedDataCache/
+HSSim/Build/
+HSSim/Platforms/
+*.sln
+*.VC.db
+*.opensdf
+*.sdf
+*.suo
+.vs/
+.vscode/
+.idea/
+# macOS / Windows
+.DS_Store
+Thumbs.db
+# hulpscripts
+tools/node_modules/
+__pycache__/
+*.pyc
