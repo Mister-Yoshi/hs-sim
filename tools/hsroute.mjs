@@ -4,9 +4,13 @@
    sporen per station (st.sp), eilandperrons 1|2, 3|4 …, kop- of doorgaand station, vertrek/aankomst op stops[].tr/tb via wisselstraten,
    afbuigend st.wv (80, of 100; HSL 160), HTC-seinen, CAB/HTC-borden (ontwerp B) met Eurobalises bij een systeemgrens.
 
-   node tools/hsroute.mjs [--van "Rutledge Centraal"] [--naar "Rutledge Airport"] [--net hsnet.json|URL] [--engine hs-net.js|URL] [--uit data/route.json]
+   node tools/hsroute.mjs [--van "Rutledge Centraal"] [--naar "Rutledge Airport"] [--net hsnet.json|URL] [--engine hs-net.js|URL] [--dmi HS_DMI.html|URL] [--uit data/route.json]
      --net     HS Net als bestand (bijv. laatste/hsnet.json uit de branch hs-backups) of URL (standaard de Worker, ?hsnet)
      --engine  hs-net.js als bestand of URL (standaard https://mister-yoshi.github.io/hs-net.js)
+     --dmi     HS_DMI.html als bestand of URL (standaard https://mister-yoshi.github.io/HS_DMI.html): de stappen van het
+               HTC-cabinesein (CAB) en de keuze daaruit (cabFor) komen uit de echte DMI, nooit uit een kopie hier
+
+   Niets van de DMI of HS Net wordt hier nagebouwd: hs-net.js en de DMI worden gelezen en gebruikt zoals ze zijn.
 
    Uitvoer (meters): x = langs de route (0 = stopplaats vertrekstation), y = links, z = omhoog. In UE: X = x·100, Y = −y·100, Z = z·100 (cm, Y naar rechts). */
 import fs from "node:fs";
@@ -18,8 +22,13 @@ const WORKER = "https://hs-trein.mitchell-middelbosch.workers.dev/?hsnet=1", ENG
 const read = async (src) => (/^https?:/.test(src) ? (await fetch(src)).text() : fs.readFileSync(src, "utf8"));
 
 /* ---- regels, gelijk aan hs-rit3d.js ---- */
-export const CAB = [{ v: 40, c: "y", t: "" }, { v: 60, c: "y", t: "6" }, { v: 80, c: "y", t: "8" }, { v: 130, c: "y", t: "13" }, { v: 140, c: "g", t: "" }];
-export const cabFor = (s) => { let k = 0; CAB.forEach((c, i) => { if (c.v <= s && c.v >= CAB[k].v) k = i; }); return CAB[k]; };
+/* het HTC-cabinesein uit de echte DMI halen: de tabel CAB en de functie cabFor worden uit HS_DMI.html gelezen en daar uitgevoerd, zonder iets over te tikken */
+export function dmiCab(html) {
+  const a = /const\s+CAB\s*=\s*(\[[^;]*\]);/.exec(html), b = /const\s+cabFor\s*=\s*(s=>\{[\s\S]*?return k\});/.exec(html);
+  if (!a || !b) throw new Error("CAB of cabFor niet gevonden in HS_DMI.html: is de DMI veranderd? Pas dan alleen dit zoekpatroon aan, niet de regels zelf.");
+  const ctx = {}; vm.createContext(ctx); vm.runInContext("var CAB=" + a[1] + ";var cabFor=" + b[1] + ";", ctx, { filename: "HS_DMI.html (CAB, cabFor)" });
+  return { CAB: ctx.CAB, cabFor: (s) => ctx.CAB[ctx.cabFor(s)] };
+}
 export const MAIN = [0, -4.5];
 export function yard(n) { n = Math.max(1, n | 0); const y = [0]; for (let i = 1; i < n; i++) y.push(y[i - 1] - (i % 2 ? 12.6 : 4.6)); const c = (y[0] + y[n - 1]) / 2; return y.map((v) => v - c - 2.25); }
 export const throatLen = (dy) => Math.min(600, Math.max(200, Math.abs(dy) * 9));
@@ -29,7 +38,8 @@ export function signalPlan(L) { const S = [{ x: 50, k: "dep" }], n = Math.max(0,
 const ss = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 const r2 = (v) => Math.round(v * 100) / 100;
 
-export function build(H, van, naar) {
+export function build(H, van, naar, DMI) {
+  if (!DMI) throw new Error("build() heeft de DMI nodig (dmiCab(HS_DMI.html))"); const cabFor = DMI.cabFor;
   const N = H.get(), find = (q) => N.st.find((s) => s.id === q) || N.st.find((s) => [s.n, s.nf].some((x) => (x || "").toLowerCase() === String(q).toLowerCase()));
   const a = find(van), b = find(naar); if (!a || !b) throw new Error("station niet gevonden: " + (!a ? van : naar));
   /* lijn die rechtstreeks rijdt: eerst de Nimbus, dan HST */
@@ -40,7 +50,7 @@ export function build(H, van, naar) {
     const kop = N.ln.every((l) => { const k = l.stops.findIndex((q) => q.s === st.id); return k < 0 || k === 0 || k === l.stops.length - 1; });
     return { id: st.id, naam: st.n, naamFr: st.nf || st.n, gewest: st.gw || "", n: Math.max(+st.sp || 0, t, 2), sp: t, kop, wv: +st.wv === 100 ? 100 : 80 }; };
   const SA = info(f.ia, a), SB = info(f.ib, b);
-  /* spoorstukken zoals de DMI ze opbouwt (rtBuild) */
+  /* spoorstukken om te tekenen (rijden doet de DMI zelf: die bouwt de rit uit HS Net met het bericht dmi.start hieronder) */
   const r = H.routeFor ? H.routeFor(f.l, a.id, b.id) : H.route(a.id, b.id), P = r ? r.path : [a.id, b.id], segs = []; let pos = 0;
   for (let j = 1; j < P.length; j++) { const g = N.sp.find((x) => H.segKey(x.a, x.b) === H.segKey(P[j - 1], P[j])), len = H.km(H.st(P[j - 1]), H.st(P[j])) * 1000, hsl = g && g.t === "hsl";
     segs.push({ a: r2(pos), b: r2(pos + len), v: g ? (+g.v || (hsl ? 300 : 160)) : 160, e: g ? (g.e || (hsl ? "25" : "3")) : "3", p: g ? (g.p || (hsl ? "hcts" : "htc")) : "htc", hsl: !!hsl }); pos += len; }
@@ -96,6 +106,7 @@ if (import.meta.url === "file://" + path.resolve(process.argv[1] || "")) {
   const ctx = { console, Date, Math, JSON, setTimeout, clearTimeout, fetch }; ctx.window = ctx; ctx.HS = {}; vm.createContext(ctx);
   vm.runInContext(await read(arg("engine", ENGINE)), ctx, { filename: "hs-net.js" });
   const raw = JSON.parse(await read(arg("net", WORKER))), net = raw.net || raw; ctx.HS.net.use(net);
-  const R = build(ctx.HS.net, van, naar); fs.mkdirSync(path.dirname(uit), { recursive: true }); fs.writeFileSync(uit, JSON.stringify(R, null, 1));
+  const DMI = dmiCab(await read(arg("dmi", "https://mister-yoshi.github.io/HS_DMI.html")));
+  const R = build(ctx.HS.net, van, naar, DMI); fs.mkdirSync(path.dirname(uit), { recursive: true }); fs.writeFileSync(uit, JSON.stringify(R, null, 1));
   console.log("✓ " + uit + ": " + R.lijn.label + " · " + R.van.naam + " (spoor " + R.van.sp + "/" + R.van.n + (R.van.kop ? ", kopstation" : "") + ") → " + R.naar.naam + " (spoor " + R.naar.sp + "/" + R.naar.n + ") · " + (R.lengte / 1000).toFixed(1) + " km · " + R.sporen.length + " sporen · " + R.seinen.length + " seinen · " + R.portalen.length + " portalen");
 }

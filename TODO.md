@@ -1,6 +1,7 @@
 # HS Sim: open punten
 
 ## Eerst
+- Exportscript: de Nimbus meteen in rijrichting uit de .glb (nu met de hand Z = 180 in UE).
 - `hs_bouw_route.py` in UE draaien en de eerste fouten oplossen (geschreven en nagelopen buiten UE).
 - Nimbus importeren (`export/nimbus.glb`) en op de startplek zetten; kijken of de texturen en de schaal goed overkomen.
 - DMI-koppeling: Widget Blueprint met Web Browser, BindUObject `hsdmi`, hendel en ACK via Execute Javascript (zie README).

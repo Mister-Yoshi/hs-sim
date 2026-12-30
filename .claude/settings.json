@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "deny": [
+      "Write(**/HS_DMI*)",
+      "Write(**/hs_dmi*)",
+      "Write(**/hs-net*.js)",
+      "Write(**/hs_net*)",
+      "Edit(**/HS_DMI*)",
+      "Edit(**/hs_dmi*)",
+      "Edit(**/hs-net*.js)",
+      "Edit(**/hs_net*)"
+    ]
+  }
+}
